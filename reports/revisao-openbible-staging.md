@@ -168,3 +168,24 @@
 - **Observações / Diretrizes de Ajuste:** ___________________________________________
 - **Assinatura:** __________________________________________________________________
 - **Data:** ____ / ____ / ________
+
+---
+
+<!-- ARCHIVE_STATUS_START -->
+## 7. Status Atualizado: Arquivado Fora do Banco (`arquivado_fora_do_banco`)
+
+> **STATUS NO SUPABASE:** `arquivado_fora_do_banco` (atualizado em `2026-12-14T18:42:52.344Z`).
+> Os dados volumosos de staging do **Lote 3 (OpenBible.info)** foram exportados integralmente para `arquivo-lotes/` (fora do Git), submetidos a **teste obrigatório de restauração integral em PostgreSQL local** (`PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit`, **100% das contagens e amostras literais conferidas**) e removidos do Supabase para liberar espaço (`922 MB` → `98 MB`).
+> Os metadados do lote (`batch`, fonte, licença, atribuição, totais e checksums SHA-256) permanecem preservados em `public.ingestion_batches`. **Nenhum registro foi publicado (`published = 0`).**
+
+| Tabela | Arquivo em `arquivo-lotes/` | Linhas Conferidas | Tamanho (`.csv.gz`) | SHA-256 (`.csv.gz`) |
+| --- | --- | ---: | ---: | --- |
+| `staging_cross_references` | `data/staging_cross_references.csv.gz` | 344.799 | 7.73 MB | `6bdd01935045a791c75f16ccb95d47f702b5708a738d9746967099a365177a73` |
+| `staging_biblical_places` | `data/staging_biblical_places.csv.gz` | 1.342 | 0.08 MB | `0d4e82d2576e623bebe14201a065d377ae54daf72d837f6e69c3edeac6157d29` |
+| `staging_place_verse_links` | `data/staging_place_verse_links.csv.gz` | 8.742 | 0.16 MB | `cf19c289f1a961312de3be0c08c3562aeb12af1c579b871507d27a034a9b053c` |
+| `staging_quarantine_records` | `data/staging_quarantine_records.csv.gz` | 23 | 0.00 MB | `e90d80d5b3c63d30fffe377a492b7ca3d57a5314d8b082b5775b97fb3d97e144` |
+
+- **Manifesto versionado:** `arquivo-lotes/manifest.json`
+- **Metadados SQL para restauração:** `data/lotes_3_4_metadata.sql` (SHA-256: `2edfa69b45da43d0b036d52a1205f08ede66db194c5e24397138098afac60429`)
+- **Teste de restauração local:** **APROVADO** em `2026-12-14T18:30:57.749Z` (todas as contagens e amostras conferidas 100%).
+<!-- ARCHIVE_STATUS_END -->

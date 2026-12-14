@@ -228,3 +228,24 @@
 - **Observações / Diretrizes de Ajuste:** ___________________________________________
 - **Assinatura:** __________________________________________________________________
 - **Data:** ____ / ____ / ________
+
+---
+
+<!-- ARCHIVE_STATUS_START -->
+## 7. Status Atualizado: Arquivado Fora do Banco (`arquivado_fora_do_banco`)
+
+> **STATUS NO SUPABASE:** `arquivado_fora_do_banco` (atualizado em `2026-12-14T18:42:52.344Z`).
+> Os dados volumosos de staging do **Lote 4 (STEPBible-Data)** foram exportados integralmente para `arquivo-lotes/` (fora do Git), submetidos a **teste obrigatório de restauração integral em PostgreSQL local** (`PostgreSQL 19.0 (PGlite 0.6.3) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a), 32-bit`, **100% das contagens e amostras literais conferidas**) e removidos do Supabase para liberar espaço (`922 MB` → `98 MB`).
+> Os metadados do lote (`batch`, fonte, licença, atribuição, totais e checksums SHA-256) permanecem preservados em `public.ingestion_batches`. **Nenhum registro foi publicado (`published = 0`).**
+
+| Tabela | Arquivo em `arquivo-lotes/` | Linhas Conferidas | Tamanho (`.csv.gz`) | SHA-256 (`.csv.gz`) |
+| --- | --- | ---: | ---: | --- |
+| `staging_word_tokens` | `data/staging_word_tokens.csv.gz` | 447.743 | 19.48 MB | `c90c2188c0c12bea05e51f7860a124f70cfc29f0bcf4fd965118dd16b7651801` |
+| `staging_lexicon_entries` | `data/staging_lexicon_entries.csv.gz` | 22.717 | 2.61 MB | `8ef6ba777ef9f473f242f16310389e27d2cc2942e3d2853d6b9b9107f1339422` |
+| `staging_morphology_codes` | `data/staging_morphology_codes.csv.gz` | 2.565 | 0.08 MB | `292fc06c2a736534cf3b8efe7f19fa8dcf9bdc5e131185d57ea5f5dbd1fbac11` |
+| `staging_quarantine_records` | `data/staging_quarantine_records.csv.gz` | 23 | 0.00 MB | `e90d80d5b3c63d30fffe377a492b7ca3d57a5314d8b082b5775b97fb3d97e144` |
+
+- **Manifesto versionado:** `arquivo-lotes/manifest.json`
+- **Metadados SQL para restauração:** `data/lotes_3_4_metadata.sql` (SHA-256: `2edfa69b45da43d0b036d52a1205f08ede66db194c5e24397138098afac60429`)
+- **Teste de restauração local:** **APROVADO** em `2026-12-14T18:30:57.749Z` (todas as contagens e amostras conferidas 100%).
+<!-- ARCHIVE_STATUS_END -->

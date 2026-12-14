@@ -33,3 +33,12 @@ logs/
 .DS_Store
 Thumbs.db
 tmp/
+
+# Exports pesados arquivados fora do banco (manifesto fica versionado)
+arquivo-lotes/data/
+arquivo-lotes/migrations/
+arquivo-lotes/reports/
+arquivo-lotes/*.sql
+arquivo-lotes/*.csv
+arquivo-lotes/*.csv.gz
+arquivo-lotes/*.dump

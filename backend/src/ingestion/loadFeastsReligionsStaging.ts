@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Pool, PoolClient } from 'pg';
@@ -601,9 +602,9 @@ function fallbackLocalCanonicalCrossCheck(
 async function upsertContentSource(
   client: PoolClient,
   params: {
-    code: string;
+    sourceCode: string;
     displayName: string;
-    sourceType: string;
+    contentKind: 'biblical_feast' | 'comparative_religion';
     licenseCode: string;
     attributionText: string;
     sourceUrl: string;
@@ -611,19 +612,20 @@ async function upsertContentSource(
 ): Promise<number> {
   const res = await client.query<{ id: string }>(
     `insert into public.content_sources
-       (code, display_name, source_type, license_code, attribution_text, source_url, is_active)
-     values ($1, $2, $3, $4, $5, $6, true)
-     on conflict (code) do update
+       (source_code, display_name, content_kind, license_code, attribution_required, attribution_text, source_url, production_eligible)
+     values ($1, $2, $3, $4, true, $5, $6, false)
+     on conflict (source_code) do update
        set display_name = excluded.display_name,
+           content_kind = excluded.content_kind,
            license_code = excluded.license_code,
            attribution_text = excluded.attribution_text,
            source_url = excluded.source_url,
            updated_at = now()
      returning id::text as id`,
     [
-      params.code,
+      params.sourceCode,
       params.displayName,
-      params.sourceType,
+      params.contentKind,
       params.licenseCode,
       params.attributionText,
       params.sourceUrl,
@@ -638,19 +640,35 @@ async function upsertIngestionBatch(
     batchCode: string;
     sourceId: number;
     baseVersion: string;
-    notes: string;
+    recordCount: number;
+    sourceUrl: string;
+    checksumSha256: string;
+    reviewReport: Record<string, unknown>;
   },
 ): Promise<number> {
   const res = await client.query<{ id: string }>(
     `insert into public.ingestion_batches
-       (batch_code, source_id, base_version, status, notes)
-     values ($1, $2, $3, 'awaiting_review', $4)
+       (batch_code, base_version, source_id, status, record_count, review_report, created_by, source_url, source_checksum_sha256, collected_at, embedding_status)
+     values ($1, $2, $3, 'in_review', $4, $5::jsonb, 'ingestion-script-prompt-6', $6, $7, now(), 'embeddings_pendentes')
      on conflict (batch_code) do update
        set base_version = excluded.base_version,
-           status = 'awaiting_review',
-           notes = excluded.notes
+           status = 'in_review',
+           record_count = excluded.record_count,
+           review_report = excluded.review_report,
+           source_url = excluded.source_url,
+           source_checksum_sha256 = excluded.source_checksum_sha256,
+           collected_at = now(),
+           updated_at = now()
      returning id::text as id`,
-    [params.batchCode, params.sourceId, params.baseVersion, params.notes],
+    [
+      params.batchCode,
+      params.baseVersion,
+      params.sourceId,
+      params.recordCount,
+      JSON.stringify(params.reviewReport),
+      params.sourceUrl,
+      params.checksumSha256,
+    ],
   );
   return Number(res.rows[0]!.id);
 }
@@ -658,15 +676,16 @@ async function upsertIngestionBatch(
 async function commitLote5ToSupabaseStaging(
   pool: Pool,
   sourceMap: Map<string, VerifiedSourceFileSpec>,
+  fileAuditSummary: { manifestSha256: string; filesCount: number },
 ): Promise<void> {
   const client = await pool.connect();
   try {
     await client.query('begin');
 
     const feastsSourceId = await upsertContentSource(client, {
-      code: LOTE_5_METADATA.feastsSourceCode,
+      sourceCode: LOTE_5_METADATA.feastsSourceCode,
       displayName: 'Festas Bíblicas e Chanukah — Curadoria em Domínio Público (Almeida 1911, 1–2 Macabeus, Josefo, EB 1911)',
-      sourceType: 'historical_context',
+      contentKind: 'biblical_feast',
       licenseCode: 'PUBLIC_DOMAIN',
       attributionText:
         'Domínio Público — Almeida 1911 (Gutenberg #62383), 1–2 Macabeus deuterocanônicos (Gutenberg #124), Flávio Josefo (Gutenberg #2848) e Encyclopædia Britannica 1911.',
@@ -674,9 +693,9 @@ async function commitLote5ToSupabaseStaging(
     });
 
     const religionsSourceId = await upsertContentSource(client, {
-      code: LOTE_5_METADATA.religionsSourceCode,
+      sourceCode: LOTE_5_METADATA.religionsSourceCode,
       displayName: 'Religiões Comparadas — Curadoria Factual (EB 1911, Alcorão Rodwell, Kardec 1857, SciELO Oro 1995 CC BY 4.0)',
-      sourceType: 'comparative_religion',
+      contentKind: 'comparative_religion',
       licenseCode: 'CC_BY_4_0',
       attributionText:
         'Domínio Público (EB 1911, Alcorão Rodwell #3434, Kardec 1857) + CC BY 4.0: ORO, Ari Pedro. Horizontes Antropológicos, ano 1, n. 3, 1995 (DOI: 10.1590/S0104-71831995000300006).',
@@ -687,14 +706,31 @@ async function commitLote5ToSupabaseStaging(
       batchCode: LOTE_5_METADATA.feastsBatchCode,
       sourceId: feastsSourceId,
       baseVersion: LOTE_5_METADATA.baseVersion,
-      notes: 'Lote 5A: 8 festas bíblicas (Levítico 23 + Chanukah com 1–2 Macabeus marcados como deuterocanônicos). Aguardando revisão humana.',
+      recordCount: BIBLICAL_FEASTS_DATA.length,
+      sourceUrl: 'https://www.gutenberg.org/ebooks/62383',
+      checksumSha256: fileAuditSummary.manifestSha256,
+      reviewReport: {
+        scope: '8 festas bíblicas (Levítico 23 + Chanukah com 1–2 Macabeus deuterocanônicos)',
+        feastsCount: BIBLICAL_FEASTS_DATA.length,
+        sourcesCount: fileAuditSummary.filesCount,
+        unsourcedClaims: 0,
+      },
     });
 
     const religionsBatchId = await upsertIngestionBatch(client, {
       batchCode: LOTE_5_METADATA.religionsBatchCode,
       sourceId: religionsSourceId,
       baseVersion: LOTE_5_METADATA.baseVersion,
-      notes: 'Lote 5B: 6 tradições / 18 temas de religiões comparadas em tom respeitoso e factual com divergências marcadas. Aguardando revisão humana.',
+      recordCount: COMPARATIVE_RELIGIONS_DATA.length,
+      sourceUrl: 'https://doi.org/10.1590/S0104-71831995000300006',
+      checksumSha256: fileAuditSummary.manifestSha256,
+      reviewReport: {
+        scope: '6 tradições / 18 temas de religiões comparadas em tom respeitoso e factual',
+        religionsCount: 6,
+        topicsCount: COMPARATIVE_RELIGIONS_DATA.length,
+        quarantinedSourcesCount: REJECTED_SOURCES_QUARANTINE.length,
+        unsourcedClaims: 0,
+      },
     });
 
     for (const f of BIBLICAL_FEASTS_DATA) {
@@ -807,15 +843,18 @@ async function commitLote5ToSupabaseStaging(
     for (const q of REJECTED_SOURCES_QUARANTINE) {
       await client.query(
         `insert into public.staging_quarantine_records (
-           batch_id, dataset_kind, record_key, reason_code, raw_payload
-         ) values ($1, 'rejected_source', $2, $3, $4::jsonb)
-         on conflict (batch_id, dataset_kind, record_key) do update set
-           reason_code = excluded.reason_code,
-           raw_payload = excluded.raw_payload`,
+           batch_id, source_id, dataset_kind, record_key, reason_code, description, raw_payload, review_status
+         ) values ($1, $2, 'rejected_source', $3, $4, $5, $6::jsonb, 'aguardando_revisao')
+         on conflict (batch_id, dataset_kind, record_key, reason_code) do update set
+           description = excluded.description,
+           raw_payload = excluded.raw_payload,
+           review_status = 'aguardando_revisao'`,
         [
           religionsBatchId,
+          religionsSourceId,
           q.recordKey,
           q.reasonCode,
+          q.description,
           JSON.stringify(q),
         ],
       );
@@ -885,7 +924,13 @@ async function run(): Promise<void> {
     const pool = createDatabasePool();
     try {
       if (!localOnly) {
-        await commitLote5ToSupabaseStaging(pool, sourceMap);
+        const manifestSha256 = createHash('sha256')
+          .update(validation.fileAudits.map((f) => `${f.sourceId}:${f.sha256}`).join('\n'))
+          .digest('hex');
+        await commitLote5ToSupabaseStaging(pool, sourceMap, {
+          manifestSha256,
+          filesCount: validation.fileAudits.length,
+        });
         const fRes = await pool.query<{ feast_slug: string }>(
           "select feast_slug from public.staging_biblical_feasts where review_status = 'aguardando_revisao'",
         );

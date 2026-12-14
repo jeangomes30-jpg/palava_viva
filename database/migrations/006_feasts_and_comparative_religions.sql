@@ -244,6 +244,36 @@ begin
         )
       );
   end if;
+
+  -- Permite status 'arquivado_fora_do_banco' em ingestion_batches de forma idempotente
+  select c.conname into v_conname
+  from pg_constraint c
+  join pg_class t on t.oid = c.conrelid
+  join pg_namespace n on n.oid = t.relnamespace
+  where n.nspname = 'public'
+    and t.relname = 'ingestion_batches'
+    and c.contype = 'c'
+    and pg_get_constraintdef(c.oid) like '%staging_loaded%'
+    and pg_get_constraintdef(c.oid) not like '%arquivado_fora_do_banco%'
+  limit 1;
+
+  if v_conname is not null then
+    execute format('alter table public.ingestion_batches drop constraint %I', v_conname);
+    alter table public.ingestion_batches
+      add constraint ingestion_batches_status_check
+      check (
+        status in (
+          'draft',
+          'staging_loaded',
+          'in_review',
+          'approved',
+          'published',
+          'rejected',
+          'rolled_back',
+          'arquivado_fora_do_banco'
+        )
+      );
+  end if;
 end
 $$;
 

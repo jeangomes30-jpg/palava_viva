@@ -1,7 +1,7 @@
 # Relatório de Revisão Humana — Lote 5 (Festas Bíblicas, Chanukah e Religiões Comparadas em Staging)
 
 > **STATUS ATUAL: NÃO PUBLICAR — AGUARDANDO REVISÃO HUMANA DE PASTOR/TEÓLOGO**
-> **MODO DE EXECUÇÃO: PENDENTE GRAVAÇÃO EM STAGING (`local-validation-only`)** — Diagnóstico read-only confirmado: banco em **922 MB** (limite Free Tier: 500 MB), `default_transaction_read_only = on`, dead tuples nas tabelas grandes = `0`, índices redundantes = `9912 kB` (otimização segura insuficiente para baixar de 500 MB sem decisão arquitetural/plano). Toda a curadoria, checksums, âncoras literais nas fontes primárias, migration `006` e testes foram validados localmente; gravação em staging pendente de desbloqueio de escrita (`npm run db:migrate` e `npm run ingest:festas-religioes:staging`).
+> **MODO DE EXECUÇÃO: CARGA EM STAGING NO SUPABASE CONCLUÍDA (`supabase-staging-committed`)** — Registros gravados exclusivamente em tabelas de staging com status `aguardando_revisao`.
 > **Base publicada:** `0` registros publicados em todas as tabelas (RAG vazio permanece respondendo "não encontrei na base").
 
 ---
@@ -13,7 +13,7 @@
 | Versão da Base | `1.0.0-festas-religioes-lote-5` |
 | Lotes (`batch_code`) | `lote-5a-festas-biblicas-chanukah` e `lote-5b-religioes-comparadas` |
 | Status de Revisão | `aguardando_revisao` |
-| Data da Coleta / Validação (UTC) | `2026-12-14T16:12:45.439Z` |
+| Data da Coleta / Validação (UTC) | `2026-12-14T18:58:39.873Z` |
 | Política de Licenciamento | Somente Domínio Público (`PUBLIC_DOMAIN`), `CC BY 4.0` ou `CC0 1.0`. Zero `CC BY-NC`, zero `CC BY-SA`, zero obra protegida sem licença. |
 
 ### Arquivos Originais Auditados (15 fontes verificadas)
@@ -79,13 +79,13 @@
 | --- | ---: | --- |
 | Lote 1 — Almeida 1911 (staging) | 31.103 | Intacto em staging |
 | Lote 2 — Bíblia Livre (staging) | 31.100 | Intacto em staging |
-| Lote 3 — OpenBible XRefs (staging) | 344.799 | Intacto em staging |
-| Lote 3 — OpenBible Lugares (staging) | 1.342 | Intacto em staging |
-| Lote 4 — STEPBible Tokens (staging) | 447.743 | Intacto em staging |
-| Lote 5 — Festas Bíblicas (staging) | 0 | Pendente gravação (DB somente leitura) |
-| Lote 5 — Religiões Comparadas (staging) | 0 | Pendente gravação (DB somente leitura) |
-| Lote 5 — Quarentena (staging) | 0 | Pendente gravação (DB somente leitura) |
-| Tamanho total do banco (read-only) | 922 MB | `read_only=on`; dead tuples (tabelas grandes)=0; índices redundantes=9912 kB |
+| Lote 3 — OpenBible XRefs (staging) | 0 | Arquivado fora do banco (`arquivado_fora_do_banco` — `arquivo-lotes/manifest.json`) |
+| Lote 3 — OpenBible Lugares (staging) | 0 | Arquivado fora do banco (`arquivado_fora_do_banco` — `arquivo-lotes/manifest.json`) |
+| Lote 4 — STEPBible Tokens (staging) | 0 | Arquivado fora do banco (`arquivado_fora_do_banco` — `arquivo-lotes/manifest.json`) |
+| Lote 5 — Festas Bíblicas (staging) | 8 | Gravado com status aguardando_revisao |
+| Lote 5 — Religiões Comparadas (staging) | 18 | Gravado com status aguardando_revisao |
+| Lote 5 — Quarentena (staging) | 4 | Gravado em staging_quarantine_records |
+| Tamanho total do banco (read-only) | 98 MB | `read_only=off`; dead tuples (tabelas grandes)=0; índices redundantes=832 kB |
 | **Total em todas as tabelas publicadas** | **0** | **Zero publicação antes da revisão humana** |
 
 ### Conferência de Referências Canônicas contra Lotes 1 e 2
@@ -201,32 +201,32 @@ Conferência literal contra os arquivos primários originais (incluindo Chanukah
 
 | # | Categoria | Item | Fonte / Licença | Âncora Verificada na Fonte | Fonte OK | Staging DB |
 | ---: | --- | --- | --- | --- | --- | --- |
-| 1 | `referencia_canonica` | Chanukah — Referência canônica João 10:22 (Festa da Dedicação) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `festa da dedicação` | OK | Pendente (DB R/O) |
-| 2 | `chanukah` | Chanukah — 1 Macabeus 4:36-59 (deuterocanônico, 25 de Kislev, 8 dias) | `apocrypha_maccabees_pg124` (`PUBLIC_DOMAIN`) | `five and twentieth day of the ninth month` | OK | Pendente (DB R/O) |
-| 3 | `chanukah` | Chanukah — 2 Macabeus 10:1-8 (deuterocanônico, purificação do Templo) | `apocrypha_maccabees_pg124` (`PUBLIC_DOMAIN`) | `dedication of the altar` | OK | Pendente (DB R/O) |
-| 4 | `chanukah` | Chanukah — Flávio Josefo (Festa das Luzes / 8 dias) | `josephus_antiquities_pg2848` (`PUBLIC_DOMAIN`) | `Lights. I suppose the reason was` | OK | Pendente (DB R/O) |
-| 5 | `chanukah` | Chanukah — Milagre do azeite da menorá e escolas de Hillel/Shammai | `eb1911_hanukkah` (`PUBLIC_DOMAIN`) | `oil` | OK | Pendente (DB R/O) |
-| 6 | `festa_biblica` | Páscoa / Pessach (Levítico 23:5; Êxodo 12) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `paschoa do Senhor` | OK | Pendente (DB R/O) |
-| 7 | `festa_biblica` | Pães Ázimos / Chag HaMatzot (Levítico 23:6-8) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `pães asmos` | OK | Pendente (DB R/O) |
-| 8 | `festa_biblica` | Primícias / Bikkurim (Levítico 23:9-14) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `primicias` | OK | Pendente (DB R/O) |
-| 9 | `festa_biblica` | Pentecostes / Shavuot (Levítico 23:15-21 — 50 dias) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `cincoenta dias` | OK | Pendente (DB R/O) |
-| 10 | `festa_biblica` | Pentecostes / Shavuot — contexto histórico e colheita | `eb1911_pentecost` (`PUBLIC_DOMAIN`) | `harvest` | OK | Pendente (DB R/O) |
-| 11 | `festa_biblica` | Trombetas / Rosh Hashanah (Levítico 23:23-25) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `trombetas` | OK | Pendente (DB R/O) |
-| 12 | `festa_biblica` | Dia da Expiação / Yom Kippur (Levítico 23:26-32) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `dia da expiação` | OK | Pendente (DB R/O) |
-| 13 | `festa_biblica` | Dia da Expiação / Yom Kippur — jejum e rito sacerdotal | `eb1911_atonement` (`PUBLIC_DOMAIN`) | `fast` | OK | Pendente (DB R/O) |
-| 14 | `festa_biblica` | Tabernáculos / Sucot (Levítico 23:33-43) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `festa dos tabernaculos` | OK | Pendente (DB R/O) |
-| 15 | `religiao_comparada` | Judaísmo — Origem histórica e monoteísmo ético | `eb1911_hebrew_religion` (`PUBLIC_DOMAIN`) | `monotheism` | OK | Pendente (DB R/O) |
-| 16 | `religiao_comparada` | Judaísmo — Divergência doutrinária (Messias / Trindade) | `eb1911_hebrew_religion` (`PUBLIC_DOMAIN`) | `Messiah` | OK | Pendente (DB R/O) |
-| 17 | `religiao_comparada` | Islamismo — Alcorão, jejum (Ramadhān) e pilares | `eb1911_islam` (`PUBLIC_DOMAIN`) | `Ramadhān` | OK | Pendente (DB R/O) |
-| 18 | `religiao_comparada` | Islamismo — Referência a Jesus e Maria no Alcorão | `koran_rodwell_pg3434` (`PUBLIC_DOMAIN`) | `Jesus` | OK | Pendente (DB R/O) |
-| 19 | `religiao_comparada` | Catolicismo — Estrutura episcopal e primazia romana | `eb1911_catholic` (`PUBLIC_DOMAIN`) | `Pope` | OK | Pendente (DB R/O) |
-| 20 | `religiao_comparada` | Catolicismo — Escritura, Tradição e sacramentos | `eb1911_catholic` (`PUBLIC_DOMAIN`) | `sacrament` | OK | Pendente (DB R/O) |
-| 21 | `religiao_comparada` | Ortodoxia — Igrejas autocéfalas e concílios ecumênicos | `eb1911_orthodox` (`PUBLIC_DOMAIN`) | `ecumenical` | OK | Pendente (DB R/O) |
-| 22 | `religiao_comparada` | Ortodoxia — Divergência histórica (Cisma de 1054 e Filioque) | `eb1911_orthodox` (`PUBLIC_DOMAIN`) | `Filioque` | OK | Pendente (DB R/O) |
-| 23 | `religiao_comparada` | Espiritismo — Obra fundadora de Allan Kardec (1857) e médiuns | `kardec_1857_intro` (`PUBLIC_DOMAIN`) | `médium` | OK | Pendente (DB R/O) |
-| 24 | `religiao_comparada` | Espiritismo — Divergência doutrinária (reencarnação vs. cristianismo histórico) | `kardec_1857_intro` (`PUBLIC_DOMAIN`) | `réincarnation` | OK | Pendente (DB R/O) |
-| 25 | `religiao_comparada` | Religiões de Matriz Africana — Candomblé, Umbanda, Batuque e Xangô | `scielo_oro_1995_afro` (`CC_BY_4_0`) | `candomblé` | OK | Pendente (DB R/O) |
-| 26 | `religiao_comparada` | Religiões de Matriz Africana — Culto aos Orixás e tradições nagô/banto | `scielo_oro_1995_afro` (`CC_BY_4_0`) | `orixás` | OK | Pendente (DB R/O) |
+| 1 | `referencia_canonica` | Chanukah — Referência canônica João 10:22 (Festa da Dedicação) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `festa da dedicação` | OK | OK |
+| 2 | `chanukah` | Chanukah — 1 Macabeus 4:36-59 (deuterocanônico, 25 de Kislev, 8 dias) | `apocrypha_maccabees_pg124` (`PUBLIC_DOMAIN`) | `five and twentieth day of the ninth month` | OK | OK |
+| 3 | `chanukah` | Chanukah — 2 Macabeus 10:1-8 (deuterocanônico, purificação do Templo) | `apocrypha_maccabees_pg124` (`PUBLIC_DOMAIN`) | `dedication of the altar` | OK | OK |
+| 4 | `chanukah` | Chanukah — Flávio Josefo (Festa das Luzes / 8 dias) | `josephus_antiquities_pg2848` (`PUBLIC_DOMAIN`) | `Lights. I suppose the reason was` | OK | OK |
+| 5 | `chanukah` | Chanukah — Milagre do azeite da menorá e escolas de Hillel/Shammai | `eb1911_hanukkah` (`PUBLIC_DOMAIN`) | `oil` | OK | OK |
+| 6 | `festa_biblica` | Páscoa / Pessach (Levítico 23:5; Êxodo 12) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `paschoa do Senhor` | OK | OK |
+| 7 | `festa_biblica` | Pães Ázimos / Chag HaMatzot (Levítico 23:6-8) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `pães asmos` | OK | OK |
+| 8 | `festa_biblica` | Primícias / Bikkurim (Levítico 23:9-14) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `primicias` | OK | OK |
+| 9 | `festa_biblica` | Pentecostes / Shavuot (Levítico 23:15-21 — 50 dias) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `cincoenta dias` | OK | OK |
+| 10 | `festa_biblica` | Pentecostes / Shavuot — contexto histórico e colheita | `eb1911_pentecost` (`PUBLIC_DOMAIN`) | `harvest` | OK | OK |
+| 11 | `festa_biblica` | Trombetas / Rosh Hashanah (Levítico 23:23-25) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `trombetas` | OK | OK |
+| 12 | `festa_biblica` | Dia da Expiação / Yom Kippur (Levítico 23:26-32) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `dia da expiação` | OK | OK |
+| 13 | `festa_biblica` | Dia da Expiação / Yom Kippur — jejum e rito sacerdotal | `eb1911_atonement` (`PUBLIC_DOMAIN`) | `fast` | OK | OK |
+| 14 | `festa_biblica` | Tabernáculos / Sucot (Levítico 23:33-43) | `almeida_1911_pg62383` (`PUBLIC_DOMAIN`) | `festa dos tabernaculos` | OK | OK |
+| 15 | `religiao_comparada` | Judaísmo — Origem histórica e monoteísmo ético | `eb1911_hebrew_religion` (`PUBLIC_DOMAIN`) | `monotheism` | OK | OK |
+| 16 | `religiao_comparada` | Judaísmo — Divergência doutrinária (Messias / Trindade) | `eb1911_hebrew_religion` (`PUBLIC_DOMAIN`) | `Messiah` | OK | OK |
+| 17 | `religiao_comparada` | Islamismo — Alcorão, jejum (Ramadhān) e pilares | `eb1911_islam` (`PUBLIC_DOMAIN`) | `Ramadhān` | OK | OK |
+| 18 | `religiao_comparada` | Islamismo — Referência a Jesus e Maria no Alcorão | `koran_rodwell_pg3434` (`PUBLIC_DOMAIN`) | `Jesus` | OK | OK |
+| 19 | `religiao_comparada` | Catolicismo — Estrutura episcopal e primazia romana | `eb1911_catholic` (`PUBLIC_DOMAIN`) | `Pope` | OK | OK |
+| 20 | `religiao_comparada` | Catolicismo — Escritura, Tradição e sacramentos | `eb1911_catholic` (`PUBLIC_DOMAIN`) | `sacrament` | OK | OK |
+| 21 | `religiao_comparada` | Ortodoxia — Igrejas autocéfalas e concílios ecumênicos | `eb1911_orthodox` (`PUBLIC_DOMAIN`) | `ecumenical` | OK | OK |
+| 22 | `religiao_comparada` | Ortodoxia — Divergência histórica (Cisma de 1054 e Filioque) | `eb1911_orthodox` (`PUBLIC_DOMAIN`) | `Filioque` | OK | OK |
+| 23 | `religiao_comparada` | Espiritismo — Obra fundadora de Allan Kardec (1857) e médiuns | `kardec_1857_intro` (`PUBLIC_DOMAIN`) | `médium` | OK | OK |
+| 24 | `religiao_comparada` | Espiritismo — Divergência doutrinária (reencarnação vs. cristianismo histórico) | `kardec_1857_intro` (`PUBLIC_DOMAIN`) | `réincarnation` | OK | OK |
+| 25 | `religiao_comparada` | Religiões de Matriz Africana — Candomblé, Umbanda, Batuque e Xangô | `scielo_oro_1995_afro` (`CC_BY_4_0`) | `candomblé` | OK | OK |
+| 26 | `religiao_comparada` | Religiões de Matriz Africana — Culto aos Orixás e tradições nagô/banto | `scielo_oro_1995_afro` (`CC_BY_4_0`) | `orixás` | OK | OK |
 
 ---
 
