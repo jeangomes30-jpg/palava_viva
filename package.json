@@ -10,7 +10,9 @@
     "dev:backend": "npm --workspace backend run dev",
     "typecheck": "npm --workspace backend run typecheck",
     "build": "npm --workspace backend run build",
-    "test": "npm --workspace backend run test"
+    "test": "npm --workspace backend run test",
+    "db:check": "npm --workspace backend run db:check",
+    "db:migrate": "npm --workspace backend run db:migrate"
   },
   "engines": {
     "node": ">=20.0.0"

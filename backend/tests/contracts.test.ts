@@ -107,18 +107,22 @@ describe('Contratos da fundação: Voz/Avatar (Prompt 11), Memória LGPD e Migra
     const sql = readFileSync(sqlPath, 'utf-8');
 
     expect(sql).toMatch(/create extension if not exists vector/i);
-    expect(sql).toMatch(/create table public\.staging_scripture_verses/i);
-    expect(sql).toMatch(/create table public\.published_scripture_verses/i);
-    expect(sql).toMatch(/create table public\.ingestion_batches/i);
-    expect(sql).toMatch(/create table public\.batch_reviews/i);
-    expect(sql).toMatch(/create table public\.agent_memories/i);
-    expect(sql).toMatch(/create table public\.voice_profiles/i);
-    expect(sql).toMatch(/create table public\.biblical_pronunciation_dictionary/i);
+    expect(sql).toMatch(/create table if not exists public\.schema_migrations/i);
+    expect(sql).toMatch(/create table if not exists public\.staging_scripture_verses/i);
+    expect(sql).toMatch(/create table if not exists public\.published_scripture_verses/i);
+    expect(sql).toMatch(/create table if not exists public\.ingestion_batches/i);
+    expect(sql).toMatch(/create table if not exists public\.batch_reviews/i);
+    expect(sql).toMatch(/create table if not exists public\.agent_memories/i);
+    expect(sql).toMatch(/create table if not exists public\.voice_profiles/i);
+    expect(sql).toMatch(/create table if not exists public\.biblical_pronunciation_dictionary/i);
+    expect(sql).toMatch(/base_version text not null/i);
+    expect(sql).toMatch(/create index if not exists/i);
+    expect(sql).toMatch(/from pg_policies/i);
     expect(sql).toMatch(/enable row level security/i);
     expect(sql).toMatch(/written_authorization_ref/i);
     expect(sql).toMatch(/ingestion_batches_human_approval_required/i);
     expect(sql).not.toMatch(/CC_BY_NC/i);
-    // Prompt 0 não pode inserir nenhum conteúdo real
+    // Fundação/Prompt 1 não pode inserir nenhum conteúdo bíblico real
     expect(sql).not.toMatch(/\binsert\s+into\b/i);
   });
 });
