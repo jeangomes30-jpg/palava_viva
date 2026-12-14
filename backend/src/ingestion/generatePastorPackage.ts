@@ -64,7 +64,7 @@ Atualizado em 14/12/2026 após a conclusão da preparação e validação do Lot
 - **Lote 2 (Bíblia Livre):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 - **Lote 3 (OpenBible.info):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 - **Lote 4 (STEPBible-Data):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
-- **Lote 5 (Festas, Chanukah e Religiões):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
+- **Lote 5 (Festas, Chanukah e Religiões):** [ ] Publicar *(somente após gravação em staging)* &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 
 | Campo | Preenchimento do Pastor / Teólogo Revisor |
 | --- | --- |
@@ -75,9 +75,13 @@ Atualizado em 14/12/2026 após a conclusão da preparação e validação do Lot
 
 ---
 
-## 4. Mensagem Pronta para Enviar ao Revisor (WhatsApp)
+## 4. Relatórios Anexos
 
-> Paz! Estou construindo o Palavra Viva IA, uma IA bíblica para pastores, pregadores e pessoas buscando conforto, sempre citando livro, capítulo e versículo a partir de uma base conferida — nunca inventando versículo. A base foi preparada em 5 lotes (Almeida 1911, Bíblia Livre, OpenBible, STEPBible e festas/Chanukah/religiões comparadas) e está **sem nada publicado**, aguardando revisão de pastor/teólogo. Posso te enviar os relatórios de cada lote e esta folha curta com as decisões que preciso da sua avaliação? Só publico o que for aprovado e assinado.
+1. \`revisao-almeida-1911-staging.pdf\`
+2. \`revisao-biblia-livre-staging.pdf\`
+3. \`revisao-openbible-staging.pdf\`
+4. \`revisao-stepbible-staging.pdf\`
+5. \`revisao-festas-chanukah-religioes-staging.pdf\`
 `;
 
 function drawCheckbox(
@@ -279,28 +283,28 @@ async function generatePdf(outputPath: string): Promise<void> {
     // Section 3: Final decision per batch + signature
     ensureSpace(210);
     sectionTitle('3. Decisão Final por Lote e Assinatura do Revisor');
-    const batchLabels = [
-      'Lote 1 (Almeida 1911)',
-      'Lote 2 (Bíblia Livre)',
-      'Lote 3 (OpenBible.info)',
-      'Lote 4 (STEPBible-Data)',
-      'Lote 5 (Festas / Religiões)',
+    const batchLabels: Array<{ label: string; publishLabel: string }> = [
+      { label: 'Lote 1 (Almeida 1911)', publishLabel: 'Publicar' },
+      { label: 'Lote 2 (Bíblia Livre)', publishLabel: 'Publicar' },
+      { label: 'Lote 3 (OpenBible.info)', publishLabel: 'Publicar' },
+      { label: 'Lote 4 (STEPBible-Data)', publishLabel: 'Publicar' },
+      { label: 'Lote 5 (Festas / Religiões)', publishLabel: 'Publicar (após staging)' },
     ];
-    for (const label of batchLabels) {
+    for (const item of batchLabels) {
       ensureSpace(20);
       const y = doc.y;
-      doc.font(fontBold).fontSize(8.2).fillColor('#0f172a').text(label, doc.page.margins.left, y, {
-        width: 118,
+      doc.font(fontBold).fontSize(8.2).fillColor('#0f172a').text(item.label, doc.page.margins.left, y, {
+        width: 114,
         lineBreak: false,
       });
-      drawCheckbox(doc, fontRegular, doc.page.margins.left + 122, y, 'Publicar', 68);
-      drawCheckbox(doc, fontRegular, doc.page.margins.left + 190, y, 'Não publicar', 86);
-      drawCheckbox(doc, fontRegular, doc.page.margins.left + 278, y, 'Com ajustes: ___________________________', 240);
+      drawCheckbox(doc, fontRegular, doc.page.margins.left + 116, y, item.publishLabel, 114);
+      drawCheckbox(doc, fontRegular, doc.page.margins.left + 230, y, 'Não publicar', 76);
+      drawCheckbox(doc, fontRegular, doc.page.margins.left + 308, y, 'Ajustes: ________________________', 210);
       doc.y = y + 17;
       doc.x = doc.page.margins.left;
     }
 
-    doc.moveDown(0.5);
+    doc.moveDown(0.45);
     const sigFields = [
       'Nome completo do Pastor / Teólogo Revisor: _______________________________________________________',
       'Observações gerais: ______________________________________________________________________________',
@@ -310,7 +314,21 @@ async function generatePdf(outputPath: string): Promise<void> {
     doc.font(fontRegular).fontSize(8.8).fillColor('#111827');
     for (const line of sigFields) {
       doc.text(line);
-      doc.moveDown(0.65);
+      doc.moveDown(0.6);
+    }
+
+    sectionTitle('4. Relatórios Anexos');
+    const attachments = [
+      '1. revisao-almeida-1911-staging.pdf',
+      '2. revisao-biblia-livre-staging.pdf',
+      '3. revisao-openbible-staging.pdf',
+      '4. revisao-stepbible-staging.pdf',
+      '5. revisao-festas-chanukah-religioes-staging.pdf',
+    ];
+    doc.font(fontRegular).fontSize(8.1).fillColor('#334155');
+    for (const att of attachments) {
+      ensureSpace(13);
+      doc.text(att);
     }
 
     // Footer with page numbers

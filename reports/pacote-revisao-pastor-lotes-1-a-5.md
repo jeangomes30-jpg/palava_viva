@@ -52,7 +52,7 @@ Atualizado em 14/12/2026 após a conclusão da preparação e validação do Lot
 - **Lote 2 (Bíblia Livre):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 - **Lote 3 (OpenBible.info):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 - **Lote 4 (STEPBible-Data):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
-- **Lote 5 (Festas, Chanukah e Religiões):** [ ] Publicar &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
+- **Lote 5 (Festas, Chanukah e Religiões):** [ ] Publicar *(somente após gravação em staging)* &nbsp; [ ] Não publicar &nbsp; [ ] Publicar com ajustes: _______________________________
 
 | Campo | Preenchimento do Pastor / Teólogo Revisor |
 | --- | --- |
@@ -63,6 +63,10 @@ Atualizado em 14/12/2026 após a conclusão da preparação e validação do Lot
 
 ---
 
-## 4. Mensagem Pronta para Enviar ao Revisor (WhatsApp)
+## 4. Relatórios Anexos
 
-> Paz! Estou construindo o Palavra Viva IA, uma IA bíblica para pastores, pregadores e pessoas buscando conforto, sempre citando livro, capítulo e versículo a partir de uma base conferida — nunca inventando versículo. A base foi preparada em 5 lotes (Almeida 1911, Bíblia Livre, OpenBible, STEPBible e festas/Chanukah/religiões comparadas) e está **sem nada publicado**, aguardando revisão de pastor/teólogo. Posso te enviar os relatórios de cada lote e esta folha curta com as decisões que preciso da sua avaliação? Só publico o que for aprovado e assinado.
+1. `revisao-almeida-1911-staging.pdf`
+2. `revisao-biblia-livre-staging.pdf`
+3. `revisao-openbible-staging.pdf`
+4. `revisao-stepbible-staging.pdf`
+5. `revisao-festas-chanukah-religioes-staging.pdf`
