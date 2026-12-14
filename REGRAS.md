@@ -37,7 +37,7 @@ Este documento define os princípios obrigatórios que governam código, prompts
 
 ### 3.1 Fontes Permitidas (com atribuição e controle de lote)
 - **Texto-base em Domínio Público:** **Almeida Antiga de 1911** (Project Gutenberg nº 62383) — texto-base bíblico em português.
-- **Leitura atual (CC BY 4.0, com crédito obrigatório):** **Bíblia Livre / BLIVRE 2018** (`CC BY 4.0`).
+- **Leitura atual (CC BY, com crédito obrigatório):** **Bíblia Livre / BLIVRE 2018** — licença oficial verificada nas fontes primárias (`github.com/blivre/BibliaLivre` e `eBible.org/porbr2018`): **Creative Commons Atribuição 3.0 Brasil (`CC BY 3.0 BR`, `http://creativecommons.org/licenses/by/3.0/br/`)**, uso comercial permitido mediante atribuição obrigatória aos autores (Diego Santos, Mario Sérgio e Marco Teles).
 - **Camada de estudo do Esdras (CC BY 4.0 / Domínio Público):**
   - **STEPBible-Data** (`CC BY 4.0`): grego, hebraico, códigos Strong e morfologia.
   - **OpenBible.info** (`CC BY 4.0`): referências cruzadas e geocodificação bíblica.

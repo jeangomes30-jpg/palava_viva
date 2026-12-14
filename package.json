@@ -13,7 +13,8 @@
     "test": "npm --workspace backend run test",
     "db:check": "npm --workspace backend run db:check",
     "db:migrate": "npm --workspace backend run db:migrate",
-    "ingest:almeida1911:staging": "npm --workspace backend run ingest:almeida1911:staging"
+    "ingest:almeida1911:staging": "npm --workspace backend run ingest:almeida1911:staging",
+    "ingest:blivre:staging": "npm --workspace backend run ingest:blivre:staging"
   },
   "engines": {
     "node": ">=20.0.0"

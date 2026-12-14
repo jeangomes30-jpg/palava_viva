@@ -1,6 +1,7 @@
 export type AllowedLicenseCode =
   | 'PUBLIC_DOMAIN'
   | 'CC_BY_4_0'
+  | 'CC_BY_3_0_BR'
   | 'LICENSED_COMMERCIAL';
 
 export type BlockedLicenseCode =
@@ -57,6 +58,7 @@ export const PROTECTED_UNLICENSED_TRANSLATIONS = [
 const ALLOWED_LICENSES = new Set<string>([
   'PUBLIC_DOMAIN',
   'CC_BY_4_0',
+  'CC_BY_3_0_BR',
   'LICENSED_COMMERCIAL',
 ]);
 
@@ -76,8 +78,9 @@ export const APPROVED_SOURCE_SPECIFICATIONS: readonly SourceGovernanceDescriptor
     sourceCode: 'blivre_2018',
     displayName: 'Bíblia Livre (BLIVRE 2018)',
     contentKind: 'scripture_canonical',
-    licenseCode: 'CC_BY_4_0',
-    attributionText: 'Bíblia Livre (BLIVRE 2018), licenciada sob CC BY 4.0.',
+    licenseCode: 'CC_BY_3_0_BR',
+    attributionText:
+      'Todas as Escrituras em português citadas são da Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio, e Marco Teles, http://sites.google.com/site/biblialivre/ - fevereiro de 2018. Licença Creative Commons Atribuição 3.0 Brasil (http://creativecommons.org/licenses/by/3.0/br/). Reprodução permitida desde que devidamente mencionados fonte e autores.',
     requiresPastoralReview: true,
   },
   {
