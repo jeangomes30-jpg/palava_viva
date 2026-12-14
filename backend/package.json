@@ -12,7 +12,8 @@
     "db:check": "tsx src/db/migrate.ts --check",
     "db:migrate": "tsx src/db/migrate.ts --verify-idempotency",
     "ingest:almeida1911:staging": "tsx src/ingestion/loadAlmeida1911Staging.ts",
-    "ingest:blivre:staging": "tsx src/ingestion/loadBlivreStaging.ts"
+    "ingest:blivre:staging": "tsx src/ingestion/loadBlivreStaging.ts",
+    "ingest:openbible:staging": "tsx src/ingestion/loadOpenBibleStaging.ts"
   },
   "dependencies": {
     "fastify": "5.3.2",
