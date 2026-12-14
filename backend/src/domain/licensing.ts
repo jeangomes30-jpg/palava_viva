@@ -2,6 +2,7 @@ export type AllowedLicenseCode =
   | 'PUBLIC_DOMAIN'
   | 'CC_BY_4_0'
   | 'CC_BY_3_0_BR'
+  | 'CC0_1_0'
   | 'LICENSED_COMMERCIAL';
 
 export type BlockedLicenseCode =
@@ -59,6 +60,7 @@ const ALLOWED_LICENSES = new Set<string>([
   'PUBLIC_DOMAIN',
   'CC_BY_4_0',
   'CC_BY_3_0_BR',
+  'CC0_1_0',
   'LICENSED_COMMERCIAL',
 ]);
 

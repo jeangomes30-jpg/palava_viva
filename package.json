@@ -16,7 +16,9 @@
     "ingest:almeida1911:staging": "npm --workspace backend run ingest:almeida1911:staging",
     "ingest:blivre:staging": "npm --workspace backend run ingest:blivre:staging",
     "ingest:openbible:staging": "npm --workspace backend run ingest:openbible:staging",
-    "ingest:stepbible:staging": "npm --workspace backend run ingest:stepbible:staging"
+    "ingest:stepbible:staging": "npm --workspace backend run ingest:stepbible:staging",
+    "ingest:festas-religioes:staging": "npm --workspace backend run ingest:festas-religioes:staging",
+    "ingest:festas-religioes:local": "npm --workspace backend run ingest:festas-religioes:local"
   },
   "engines": {
     "node": ">=20.0.0"

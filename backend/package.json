@@ -14,7 +14,9 @@
     "ingest:almeida1911:staging": "tsx src/ingestion/loadAlmeida1911Staging.ts",
     "ingest:blivre:staging": "tsx src/ingestion/loadBlivreStaging.ts",
     "ingest:openbible:staging": "tsx src/ingestion/loadOpenBibleStaging.ts",
-    "ingest:stepbible:staging": "tsx src/ingestion/loadStepBibleStaging.ts"
+    "ingest:stepbible:staging": "tsx src/ingestion/loadStepBibleStaging.ts",
+    "ingest:festas-religioes:staging": "tsx src/ingestion/loadFeastsReligionsStaging.ts",
+    "ingest:festas-religioes:local": "tsx src/ingestion/loadFeastsReligionsStaging.ts --local-only"
   },
   "dependencies": {
     "fastify": "5.3.2",
