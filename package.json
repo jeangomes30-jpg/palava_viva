@@ -1,0 +1,18 @@
+{
+  "name": "palavra-viva",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Palavra Viva — IA bíblica com RAG auditado, 5 agentes e governança estrita",
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace backend run dev",
+    "typecheck": "npm --workspace backend run typecheck",
+    "build": "npm --workspace backend run build",
+    "test": "npm --workspace backend run test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
