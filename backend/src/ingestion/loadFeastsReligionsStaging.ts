@@ -376,8 +376,51 @@ async function queryReadOnlyDbIntegrityAndRefs(
   integrity: Lote5DbIntegritySnapshot;
   crossChecks: CanonicalRefCrossCheck[];
 }> {
-  const roRes = await pool.query<{ ro: string }>('show default_transaction_read_only');
-  const isReadOnly = roRes.rows[0]?.ro === 'on';
+  const roRes = await pool.query<{
+    ro: string;
+    tx_ro: string;
+    db_pretty: string;
+    dead_large: string;
+    redundant_idx_pretty: string;
+  }>(`
+    select
+      current_setting('default_transaction_read_only') as ro,
+      current_setting('transaction_read_only') as tx_ro,
+      pg_size_pretty(pg_database_size(current_database())) as db_pretty,
+      coalesce((
+        select sum(n_dead_tup)::text
+        from pg_stat_user_tables
+        where schemaname = 'public'
+          and relname in (
+            'staging_cross_references',
+            'staging_word_tokens',
+            'staging_scripture_verses',
+            'staging_lexicon_entries',
+            'staging_place_verse_links',
+            'staging_biblical_places',
+            'staging_morphology_codes'
+          )
+      ), '0') as dead_large,
+      pg_size_pretty(coalesce((
+        select sum(pg_relation_size(c.oid))::bigint
+        from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public'
+          and c.relkind = 'i'
+          and c.relname in (
+            'staging_cross_references_batch_id_idx',
+            'staging_word_tokens_batch_id_idx',
+            'staging_scripture_verses_batch_id_idx',
+            'staging_lexicon_entries_batch_id_idx',
+            'staging_place_verse_links_batch_id_idx',
+            'staging_biblical_places_batch_id_idx',
+            'staging_morphology_codes_batch_id_idx',
+            'staging_quarantine_records_batch_id_idx'
+          )
+      ), 0)) as redundant_idx_pretty
+  `);
+  const diagRow = roRes.rows[0];
+  const isReadOnly = diagRow?.ro === 'on' || diagRow?.tx_ro === 'on';
 
   const countsRes = await pool.query<{
     lote1: string;
@@ -505,6 +548,9 @@ async function queryReadOnlyDbIntegrityAndRefs(
     integrity: {
       supabaseReachable: true,
       supabaseReadOnly: isReadOnly,
+      dbTotalSizePretty: diagRow?.db_pretty ?? null,
+      deadTuplesLargeTables: diagRow ? Number(diagRow.dead_large) : null,
+      redundantIndexesPretty: diagRow?.redundant_idx_pretty ?? null,
       lote1AlmeidaStaging: Number(row?.lote1 ?? 0),
       lote2BlivreStaging: Number(row?.lote2 ?? 0),
       lote3XrefsStaging: Number(row?.lote3_xrefs ?? 0),
@@ -817,6 +863,9 @@ async function run(): Promise<void> {
   let dbIntegrity: Lote5DbIntegritySnapshot = {
     supabaseReachable: false,
     supabaseReadOnly: false,
+    dbTotalSizePretty: null,
+    deadTuplesLargeTables: null,
+    redundantIndexesPretty: null,
     lote1AlmeidaStaging: null,
     lote2BlivreStaging: null,
     lote3XrefsStaging: null,

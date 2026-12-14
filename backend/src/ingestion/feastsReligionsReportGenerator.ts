@@ -42,6 +42,9 @@ export interface Lote5SampleVerification {
 export interface Lote5DbIntegritySnapshot {
   readonly supabaseReachable: boolean;
   readonly supabaseReadOnly: boolean;
+  readonly dbTotalSizePretty: string | null;
+  readonly deadTuplesLargeTables: number | null;
+  readonly redundantIndexesPretty: string | null;
   readonly lote1AlmeidaStaging: number | null;
   readonly lote2BlivreStaging: number | null;
   readonly lote3XrefsStaging: number | null;
@@ -98,8 +101,11 @@ export function buildFeastsReligionsReviewMarkdown(
   const refsVerifiedBlivre = data.canonicalCrossChecks.filter((r) => r.foundInBlivre).length;
 
   const isLocalOnly = data.executionMode === 'local-validation-only';
+  const dbDiagSummary = dbIntegrity.dbTotalSizePretty
+    ? `Diagnóstico read-only confirmado: banco em **${dbIntegrity.dbTotalSizePretty}** (limite Free Tier: 500 MB), \`default_transaction_read_only = ${dbIntegrity.supabaseReadOnly ? 'on' : 'off'}\`, dead tuples nas tabelas grandes = \`${dbIntegrity.deadTuplesLargeTables ?? 0}\`, índices redundantes = \`${dbIntegrity.redundantIndexesPretty ?? 'N/D'}\` (otimização segura insuficiente para baixar de 500 MB sem decisão arquitetural/plano).`
+    : 'Banco Supabase em modo somente leitura (limite de armazenamento Free Tier atingido após Lote 4).';
   const modeBanner = isLocalOnly
-    ? '> **MODO DE EXECUÇÃO: PREPARAÇÃO E VALIDAÇÃO LOCAL (`local-validation-only`)** — Banco Supabase em modo somente leitura (limite de armazenamento Free Tier atingido após Lote 4). Toda a curadoria, checksums, âncoras literais nas fontes primárias, migration `006` e testes foram validados localmente; a gravação em staging no Supabase permanece pendente de liberação de escrita (`npm run db:migrate` e `npm run ingest:festas-religioes:staging`).'
+    ? `> **MODO DE EXECUÇÃO: PENDENTE GRAVAÇÃO EM STAGING (\`local-validation-only\`)** — ${dbDiagSummary} Toda a curadoria, checksums, âncoras literais nas fontes primárias, migration \`006\` e testes foram validados localmente; gravação em staging pendente de desbloqueio de escrita (\`npm run db:migrate\` e \`npm run ingest:festas-religioes:staging\`).`
     : '> **MODO DE EXECUÇÃO: CARGA EM STAGING NO SUPABASE CONCLUÍDA (`supabase-staging-committed`)** — Registros gravados exclusivamente em tabelas de staging com status `aguardando_revisao`.';
 
   const lines: string[] = [
@@ -176,6 +182,7 @@ export function buildFeastsReligionsReviewMarkdown(
     `| Lote 5 — Festas Bíblicas (staging) | ${dbIntegrity.lote5FeastsStaging} | ${isLocalOnly ? 'Pendente gravação (DB somente leitura)' : 'Gravado com status aguardando_revisao'} |`,
     `| Lote 5 — Religiões Comparadas (staging) | ${dbIntegrity.lote5ReligionsStaging} | ${isLocalOnly ? 'Pendente gravação (DB somente leitura)' : 'Gravado com status aguardando_revisao'} |`,
     `| Lote 5 — Quarentena (staging) | ${dbIntegrity.lote5QuarantineStaging} | ${isLocalOnly ? 'Pendente gravação (DB somente leitura)' : 'Gravado em staging_quarantine_records'} |`,
+    `| Tamanho total do banco (read-only) | ${dbIntegrity.dbTotalSizePretty ?? 'N/D'} | \`read_only=${dbIntegrity.supabaseReadOnly ? 'on' : 'off'}\`; dead tuples (tabelas grandes)=${dbIntegrity.deadTuplesLargeTables ?? 'N/D'}; índices redundantes=${dbIntegrity.redundantIndexesPretty ?? 'N/D'} |`,
     `| **Total em todas as tabelas publicadas** | **${formatNullableInt(dbIntegrity.publishedTotalAllTables)}** | **Zero publicação antes da revisão humana** |`,
     '',
     '### Conferência de Referências Canônicas contra Lotes 1 e 2',

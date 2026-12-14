@@ -1,7 +1,7 @@
 # Relatório de Revisão Humana — Lote 5 (Festas Bíblicas, Chanukah e Religiões Comparadas em Staging)
 
 > **STATUS ATUAL: NÃO PUBLICAR — AGUARDANDO REVISÃO HUMANA DE PASTOR/TEÓLOGO**
-> **MODO DE EXECUÇÃO: PREPARAÇÃO E VALIDAÇÃO LOCAL (`local-validation-only`)** — Banco Supabase em modo somente leitura (limite de armazenamento Free Tier atingido após Lote 4). Toda a curadoria, checksums, âncoras literais nas fontes primárias, migration `006` e testes foram validados localmente; a gravação em staging no Supabase permanece pendente de liberação de escrita (`npm run db:migrate` e `npm run ingest:festas-religioes:staging`).
+> **MODO DE EXECUÇÃO: PENDENTE GRAVAÇÃO EM STAGING (`local-validation-only`)** — Diagnóstico read-only confirmado: banco em **922 MB** (limite Free Tier: 500 MB), `default_transaction_read_only = on`, dead tuples nas tabelas grandes = `0`, índices redundantes = `9912 kB` (otimização segura insuficiente para baixar de 500 MB sem decisão arquitetural/plano). Toda a curadoria, checksums, âncoras literais nas fontes primárias, migration `006` e testes foram validados localmente; gravação em staging pendente de desbloqueio de escrita (`npm run db:migrate` e `npm run ingest:festas-religioes:staging`).
 > **Base publicada:** `0` registros publicados em todas as tabelas (RAG vazio permanece respondendo "não encontrei na base").
 
 ---
@@ -13,7 +13,7 @@
 | Versão da Base | `1.0.0-festas-religioes-lote-5` |
 | Lotes (`batch_code`) | `lote-5a-festas-biblicas-chanukah` e `lote-5b-religioes-comparadas` |
 | Status de Revisão | `aguardando_revisao` |
-| Data da Coleta / Validação (UTC) | `2026-12-14T15:38:54.361Z` |
+| Data da Coleta / Validação (UTC) | `2026-12-14T16:12:45.439Z` |
 | Política de Licenciamento | Somente Domínio Público (`PUBLIC_DOMAIN`), `CC BY 4.0` ou `CC0 1.0`. Zero `CC BY-NC`, zero `CC BY-SA`, zero obra protegida sem licença. |
 
 ### Arquivos Originais Auditados (15 fontes verificadas)
@@ -85,6 +85,7 @@
 | Lote 5 — Festas Bíblicas (staging) | 0 | Pendente gravação (DB somente leitura) |
 | Lote 5 — Religiões Comparadas (staging) | 0 | Pendente gravação (DB somente leitura) |
 | Lote 5 — Quarentena (staging) | 0 | Pendente gravação (DB somente leitura) |
+| Tamanho total do banco (read-only) | 922 MB | `read_only=on`; dead tuples (tabelas grandes)=0; índices redundantes=9912 kB |
 | **Total em todas as tabelas publicadas** | **0** | **Zero publicação antes da revisão humana** |
 
 ### Conferência de Referências Canônicas contra Lotes 1 e 2
