@@ -10,15 +10,18 @@
     "start": "node dist/server.js",
     "test": "vitest run",
     "db:check": "tsx src/db/migrate.ts --check",
-    "db:migrate": "tsx src/db/migrate.ts --verify-idempotency"
+    "db:migrate": "tsx src/db/migrate.ts --verify-idempotency",
+    "ingest:almeida1911:staging": "tsx src/ingestion/loadAlmeida1911Staging.ts"
   },
   "dependencies": {
     "fastify": "5.3.2",
+    "pdfkit": "0.16.0",
     "pg": "8.16.0",
     "zod": "3.24.4"
   },
   "devDependencies": {
     "@types/node": "22.15.3",
+    "@types/pdfkit": "0.13.9",
     "@types/pg": "8.15.4",
     "tsx": "4.19.4",
     "typescript": "5.8.3",

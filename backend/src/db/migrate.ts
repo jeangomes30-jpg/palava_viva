@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   createDatabasePool,
@@ -11,34 +11,25 @@ interface MigrationReport {
   readonly connection: 'OK';
   readonly pgvectorActive: boolean;
   readonly pgvectorVersion: string | null;
-  readonly migration001Applied: boolean;
+  readonly migrationsApplied: readonly string[];
   readonly idempotencyVerified: boolean;
   readonly publicTablesCount: number;
   readonly publishedVersesCount: number;
 }
 
-function resolveMigration001Path(): string {
+function resolveMigrationsDir(): string {
   const candidates = [
-    resolve(process.cwd(), 'database', 'migrations', '001_initial_schema.sql'),
-    resolve(
-      process.cwd(),
-      '..',
-      'database',
-      'migrations',
-      '001_initial_schema.sql',
-    ),
+    resolve(process.cwd(), 'database', 'migrations'),
+    resolve(process.cwd(), '..', 'database', 'migrations'),
   ];
 
   for (const candidate of candidates) {
-    try {
-      readFileSync(candidate, 'utf-8');
+    if (existsSync(candidate)) {
       return candidate;
-    } catch {
-      // tenta próximo caminho
     }
   }
 
-  throw new Error('Arquivo database/migrations/001_initial_schema.sql não encontrado.');
+  throw new Error('Diretório database/migrations não encontrado.');
 }
 
 async function run(): Promise<void> {
@@ -75,23 +66,32 @@ async function run(): Promise<void> {
     // 2. Garantir extensão pgvector
     await pool.query('create extension if not exists vector');
 
-    const migrationPath = resolveMigration001Path();
-    const sql = readFileSync(migrationPath, 'utf-8');
-    const checksum = createHash('sha256').update(sql).digest('hex');
+    const migrationsDir = resolveMigrationsDir();
+    const migrationFiles = readdirSync(migrationsDir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort();
 
-    // 3. Aplicar migration 001 (idempotente)
-    await pool.query(sql);
-    await pool.query(
-      `insert into public.schema_migrations (version, checksum)
-       values ($1, $2)
-       on conflict (version) do update set checksum = excluded.checksum`,
-      ['001_initial_schema', checksum],
-    );
+    // 3. Aplicar todas as migrations em ordem (idempotentes)
+    for (const fileName of migrationFiles) {
+      const version = fileName.replace(/\.sql$/i, '');
+      const sql = readFileSync(resolve(migrationsDir, fileName), 'utf-8');
+      const checksum = createHash('sha256').update(sql).digest('hex');
+
+      await pool.query(sql);
+      await pool.query(
+        `insert into public.schema_migrations (version, checksum)
+         values ($1, $2)
+         on conflict (version) do update set checksum = excluded.checksum`,
+        [version, checksum],
+      );
+    }
 
     let idempotencyVerified = false;
     if (verifyIdempotency) {
-      // Reexecuta a migration 001 para comprovar idempotência sem duplicar nem apagar nada
-      await pool.query(sql);
+      for (const fileName of migrationFiles) {
+        const sql = readFileSync(resolve(migrationsDir, fileName), 'utf-8');
+        await pool.query(sql);
+      }
       idempotencyVerified = true;
     }
 
@@ -102,7 +102,7 @@ async function run(): Promise<void> {
     const extRow = extRes.rows[0];
 
     const migRes = await pool.query<{ version: string }>(
-      "select version from public.schema_migrations where version = '001_initial_schema'",
+      'select version from public.schema_migrations order by version asc',
     );
 
     const tablesRes = await pool.query<{ count: string }>(
@@ -117,7 +117,7 @@ async function run(): Promise<void> {
       connection: 'OK',
       pgvectorActive: Boolean(extRow),
       pgvectorVersion: extRow?.extversion ?? null,
-      migration001Applied: migRes.rows.length === 1,
+      migrationsApplied: migRes.rows.map((r) => r.version),
       idempotencyVerified,
       publicTablesCount: Number(tablesRes.rows[0]?.count ?? 0),
       publishedVersesCount: Number(versesRes.rows[0]?.count ?? 0),
