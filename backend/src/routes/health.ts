@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { APP_VERSION } from '../config/version.js';
 import type { RagRepository } from '../domain/rag.js';
 
 export interface HealthRouteDeps {
@@ -17,6 +18,7 @@ export async function registerHealthRoutes(
     return {
       status: 'ok',
       service: 'palavra-viva-backend',
+      version: APP_VERSION,
       stage: 'prompt-0-foundation',
       rag: {
         mode: publishedVersesCount === 0 ? 'empty-foundation' : 'published',
